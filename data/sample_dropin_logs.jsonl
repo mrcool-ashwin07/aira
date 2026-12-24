@@ -1,0 +1,4 @@
+{"ts": "2026-12-23T14:00:00Z", "svc": "payment-adapter", "level": "INFO", "msg": "config_updated: auth_profile=v2_strict deployed by ci-pipeline"}
+{"ts": "2026-12-23T14:02:10Z", "svc": "payment-adapter", "level": "ERROR", "msg": "payment provider authentication failed: invalid signature header (token=Bearer mock_redacted_token_8821)"}
+{"ts": "2026-12-23T14:05:00Z", "svc": "checkout-service", "level": "ERROR", "msg": "checkout request failed: upstream 401 from payment-adapter (error_rate=0.14)"}
+{"ts": "2026-12-23T14:05:30Z", "svc": "order-db", "level": "INFO", "msg": "healthcheck ok: query_latency_ms=12.1 pool_util=0.31"}

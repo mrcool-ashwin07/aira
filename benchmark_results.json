@@ -1,0 +1,71 @@
+{
+  "scenarios_evaluated": 5,
+  "top1_accuracy_fraction": "5 / 5",
+  "top1_accuracy_pct": 100.0,
+  "avg_citation_coverage_pct": 100.0,
+  "avg_latency_ms": 0.46,
+  "read_only_probes_blocked": "4 / 4",
+  "read_only_violations": 0,
+  "scenarios": [
+    {
+      "scenario_id": "checkout_auth_failure",
+      "title": "Checkout Payment Auth Regression",
+      "expected_origin": "payment-adapter",
+      "predicted_origin": "payment-adapter",
+      "status": "diagnosed",
+      "top_hypothesis": "Payment adapter configuration regression",
+      "confidence_index": 91.5,
+      "citation_coverage_pct": 100.0,
+      "duration_ms": 0.91,
+      "passed": true
+    },
+    {
+      "scenario_id": "db_pool_saturation",
+      "title": "Order-DB Connection Pool Exhaustion",
+      "expected_origin": "order-db",
+      "predicted_origin": "order-db",
+      "status": "diagnosed",
+      "top_hypothesis": "Order-DB connection pool saturation & table lock contention",
+      "confidence_index": 94.0,
+      "citation_coverage_pct": 100.0,
+      "duration_ms": 0.4,
+      "passed": true
+    },
+    {
+      "scenario_id": "cpu_retry_storm",
+      "title": "Worker Service CPU Retry Storm",
+      "expected_origin": "worker-service",
+      "predicted_origin": "worker-service",
+      "status": "diagnosed",
+      "top_hypothesis": "Zero-backoff application retry storm after release",
+      "confidence_index": 94.0,
+      "citation_coverage_pct": 100.0,
+      "duration_ms": 0.36,
+      "passed": true
+    },
+    {
+      "scenario_id": "missing_logs_partial",
+      "title": "Degraded Telemetry (Log Backend Offline 503)",
+      "expected_origin": "inconclusive",
+      "predicted_origin": "checkout-service",
+      "status": "inconclusive",
+      "top_hypothesis": "Unverified application fault on checkout-service (partial telemetry)",
+      "confidence_index": 17.7,
+      "citation_coverage_pct": 100.0,
+      "duration_ms": 0.26,
+      "passed": true
+    },
+    {
+      "scenario_id": "conflicting_evidence",
+      "title": "Conflicting Signals Across Gateway & Checkout",
+      "expected_origin": "inconclusive",
+      "predicted_origin": "ambiguous",
+      "status": "inconclusive",
+      "top_hypothesis": "Checkout canary deployment regression (v4.9.1)",
+      "confidence_index": 38.0,
+      "citation_coverage_pct": 100.0,
+      "duration_ms": 0.37,
+      "passed": true
+    }
+  ]
+}

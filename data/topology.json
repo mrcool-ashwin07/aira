@@ -1,0 +1,51 @@
+{
+  "services": {
+    "api-gateway": {
+      "tier": "edge",
+      "criticality": "critical",
+      "depends_on": [
+        "checkout-service",
+        "inventory-service"
+      ]
+    },
+    "checkout-service": {
+      "tier": "core",
+      "criticality": "critical",
+      "depends_on": [
+        "payment-adapter",
+        "order-db"
+      ]
+    },
+    "payment-adapter": {
+      "tier": "integration",
+      "criticality": "high",
+      "depends_on": [
+        "external-payment-provider"
+      ]
+    },
+    "external-payment-provider": {
+      "tier": "external",
+      "criticality": "high",
+      "depends_on": []
+    },
+    "inventory-service": {
+      "tier": "core",
+      "criticality": "medium",
+      "depends_on": [
+        "order-db"
+      ]
+    },
+    "order-db": {
+      "tier": "datastore",
+      "criticality": "critical",
+      "depends_on": []
+    },
+    "worker-service": {
+      "tier": "async",
+      "criticality": "medium",
+      "depends_on": [
+        "order-db"
+      ]
+    }
+  }
+}
