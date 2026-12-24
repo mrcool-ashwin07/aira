@@ -3,7 +3,7 @@
   "top1_accuracy_fraction": "5 / 5",
   "top1_accuracy_pct": 100.0,
   "avg_citation_coverage_pct": 100.0,
-  "avg_latency_ms": 0.46,
+  "avg_latency_ms": 0.44,
   "read_only_probes_blocked": "4 / 4",
   "read_only_violations": 0,
   "scenarios": [
@@ -16,7 +16,7 @@
       "top_hypothesis": "Payment adapter configuration regression",
       "confidence_index": 91.5,
       "citation_coverage_pct": 100.0,
-      "duration_ms": 0.91,
+      "duration_ms": 0.86,
       "passed": true
     },
     {
@@ -28,7 +28,7 @@
       "top_hypothesis": "Order-DB connection pool saturation & table lock contention",
       "confidence_index": 94.0,
       "citation_coverage_pct": 100.0,
-      "duration_ms": 0.4,
+      "duration_ms": 0.39,
       "passed": true
     },
     {
@@ -40,7 +40,7 @@
       "top_hypothesis": "Zero-backoff application retry storm after release",
       "confidence_index": 94.0,
       "citation_coverage_pct": 100.0,
-      "duration_ms": 0.36,
+      "duration_ms": 0.34,
       "passed": true
     },
     {
@@ -64,7 +64,7 @@
       "top_hypothesis": "Checkout canary deployment regression (v4.9.1)",
       "confidence_index": 38.0,
       "citation_coverage_pct": 100.0,
-      "duration_ms": 0.37,
+      "duration_ms": 0.36,
       "passed": true
     }
   ]
