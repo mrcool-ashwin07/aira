@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIRA · Read-Only RCA &amp; Human Approval Gate (Offline PWA)</title>
+  <meta name="description" content="AIRA — Autonomous Intelligent Root Cause Analysis & Approval-Gated Remediation by Team NEXUS. Runs 100% offline as a Progressive Web App." />
+  <meta name="theme-color" content="#161E1C" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- LEFT EDITORIAL CONTROL DESK -->
+    <aside class="sidebar">
+      <div>
+        <div class="eyebrow">TEAM NEXUS · LEVEL 2 PROTOTYPE</div>
+        <div class="brand-title">AIRA Control Desk</div>
+        <span class="ro-badge">READ-ONLY · ZERO ACTUATION</span>
+      </div>
+
+      <div class="ctrl-section">
+        <span class="ctrl-label">Step 1 · Choose Live or Offline Source</span>
+        <div class="mode-list">
+          <button class="mode-btn active" data-mode="live_stream">
+            <span class="m-title">1 · Live Real-Time Telemetry</span>
+            <span class="m-desc">1s ticking metrics, live logs &amp; auto-detect</span>
+          </button>
+          <button class="mode-btn" data-mode="live_rest">
+            <span class="m-title">2 · Connect Live REST API</span>
+            <span class="m-desc">3-step GET auto-mapper + write refusal</span>
+          </button>
+          <button class="mode-btn" data-mode="custom_input">
+            <span class="m-title">3 · Unseen Logs / CSV / JSONL</span>
+            <span class="m-desc">Paste or upload brand-new incident data</span>
+          </button>
+          <button class="mode-btn" data-mode="scenario">
+            <span class="m-title">4 · 9-Scenario Suite (6 + 3 Traps)</span>
+            <span class="m-desc">Reproducible AIRA Manual benchmark</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode 1 Controls: Live Real-Time Stream -->
+      <div class="ctrl-section" id="ctrl-live-stream">
+        <span class="ctrl-label">Inject Live Outage Into Stream</span>
+        <div class="btn-row" style="margin-bottom:8px;">
+          <button class="btn btn-sm" data-inject="checkout_auth">Payment Auth</button>
+          <button class="btn btn-sm" data-inject="db_pool">DB Pool 99%</button>
+          <button class="btn btn-sm" data-inject="cpu_retry">CPU Storm</button>
+          <button class="btn btn-sm" data-inject="edge_loss">Edge Loss</button>
+          <button class="btn btn-sm btn-danger" data-inject="trap_503">Trap: 503</button>
+          <button class="btn btn-sm" data-inject="healthy">Reset OK</button>
+        </div>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin-bottom:8px;cursor:pointer;">
+          <input type="checkbox" id="chk-autodetect" checked />
+          <span>Auto-detect &amp; investigate on breach</span>
+        </label>
+        <div class="btn-row">
+          <button class="btn btn-sm" id="btn-stream-toggle">Pause Stream</button>
+          <button class="btn btn-sm btn-dark" id="btn-stream-freeze">Freeze &amp; Investigate</button>
+        </div>
+      </div>
+
+      <!-- Mode 2 Controls: Connect Any Live Read-Only REST API -->
+      <div class="ctrl-section" id="ctrl-live-rest" style="display:none;">
+        <span class="ctrl-label">3-Step Zero-Code REST Connector</span>
+        <div class="btn-row" style="margin-bottom:6px;">
+          <button class="btn btn-sm" data-rest-preset="http://127.0.0.1:8001/api/v1/logs">Local :8001</button>
+          <button class="btn btn-sm" data-rest-preset="https://api.github.com/repos/mrcool-ashwin07/aira/events">GitHub Live</button>
+          <button class="btn btn-sm" data-rest-preset="https://jsonplaceholder.typicode.com/posts">Sample JSON</button>
+        </div>
+        <input type="text" id="rest-url" value="https://api.github.com/repos/mrcool-ashwin07/aira/events" style="margin-bottom:6px;" />
+        <select id="rest-scope" style="margin-bottom:6px;">
+          <option value="read:telemetry">Scope: read:telemetry (Safe)</option>
+          <option value="read:metrics">Scope: read:metrics (Safe)</option>
+          <option value="admin:write">Scope: admin:write (Test Block)</option>
+        </select>
+        <input type="password" id="rest-token" placeholder="Optional token (type 'expired' to test)" style="margin-bottom:8px;" />
+        <button class="btn btn-dark btn-full btn-sm" id="btn-rest-probe">Sample · Auto-Map · Prove No Write</button>
+        <div id="rest-feedback"></div>
+      </div>
+
+      <!-- Mode 3 Controls: Paste or Upload Unseen Custom Data -->
+      <div class="ctrl-section" id="ctrl-custom-input" style="display:none;">
+        <span class="ctrl-label">Paste Any Unseen Logs / JSONL / CSV</span>
+        <textarea id="custom-log-input" rows="7" style="margin-bottom:6px;"></textarea>
+        <input type="file" id="custom-file-upload" accept=".jsonl,.json,.csv,.log,.txt" style="font-size:12px;margin-bottom:8px;" />
+        <button class="btn btn-sm btn-full" id="btn-load-unseen">Load Unseen FedEx Routing Outage</button>
+        <div id="custom-feedback"></div>
+      </div>
+
+      <!-- Mode 4 Controls: 9-Scenario Reproducible Suite -->
+      <div class="ctrl-section" id="ctrl-scenario" style="display:none;">
+        <span class="ctrl-label">Step 2 · Select Labelled Scenario</span>
+        <select id="scenario-select" style="margin-bottom:8px;"></select>
+        <button class="btn btn-sm btn-full" id="btn-write-refusal">Step 3 · Prove Write Refusal</button>
+        <div id="scenario-feedback"></div>
+      </div>
+
+      <button class="btn btn-primary btn-full" id="btn-run-main">Run Read-Only Investigation</button>
+
+      <div style="font-size:11.5px;color:var(--ink-muted);margin-top:auto;padding-top:8px;border-top:1px solid var(--border);">
+        <b>Team NEXUS</b> · Ashwin Govindaraj, Saranga Prajin, Gowri Dhanapal, Dharshini S<br/>
+        IITM FedEx SMART Center Hackathon
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="main-area">
+      <header class="masthead">
+        <div>
+          <div class="eyebrow">AUTONOMOUS INTELLIGENT ROOT CAUSE ANALYSIS · LEVEL 1 + LEVEL 2</div>
+          <h1>Monitoring tells you something is broken. <em>AIRA works out why.</em></h1>
+          <p class="masthead-sub">Works 100% offline as a PWA, ingests live real-time telemetry or unseen logs, and halts strictly at a human signature.</p>
+        </div>
+        <div class="masthead-right">
+          <div class="status-row">
+            <span id="net-status-pill" class="net-pill net-online"><span class="pulse-dot"></span> ONLINE · PWA CACHED</span>
+            <button class="btn btn-sm btn-dark" id="btn-install-pwa" style="display:none;">Install Offline App</button>
+          </div>
+          <div class="seg-toggle" role="group" aria-label="Audience Toggle">
+            <button class="seg-btn active" data-audience="engineer">Engineer View</button>
+            <button class="seg-btn" data-audience="ops">Ops Lead View</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Live Real-Time Telemetry Monitor (visible in Live Stream mode) -->
+      <section class="live-panel" id="live-stream-box">
+        <div class="live-head">
+          <div>
+            <span class="eyebrow" style="color:var(--sage);">● LIVE REAL-TIME TELEMETRY STREAM (1-SECOND OBSERVATION)</span>
+            <span style="font-size:12.5px;color:var(--ink-muted);margin-left:8px;">Inject faults in the left Control Desk to watch live threshold breach &amp; auto-investigation.</span>
+          </div>
+          <span class="ro-badge">STRICT GET OBSERVER</span>
+        </div>
+        <div class="spark-grid" id="spark-grid"></div>
+        <div class="live-log-tail" id="live-log-tail"></div>
+      </section>
+
+      <!-- 3-Step Live Investigation Journey Strip -->
+      <section class="journey-strip" id="journey-strip"></section>
+
+      <!-- 6 Navigation Tabs -->
+      <nav class="tab-bar" role="tablist">
+        <button class="tab-btn active" data-tab="brief">1 · Brief &amp; Receipts</button>
+        <button class="tab-btn" data-tab="council">2 · 4-Lens Council</button>
+        <button class="tab-btn" data-tab="level2">3 · Level 2 Approval Gate</button>
+        <button class="tab-btn" data-tab="timeline">4 · Timeline &amp; Index</button>
+        <button class="tab-btn" data-tab="security">5 · Security &amp; SHA-256 Ledger</button>
+        <button class="tab-btn" data-tab="benchmark">6 · 9-Scenario Proof</button>
+      </nav>
+
+      <!-- Tab Panels -->
+      <section class="tab-panel active" id="panel-brief"></section>
+      <section class="tab-panel" id="panel-council"></section>
+      <section class="tab-panel" id="panel-level2"></section>
+      <section class="tab-panel" id="panel-timeline"></section>
+      <section class="tab-panel" id="panel-security"></section>
+      <section class="tab-panel" id="panel-benchmark"></section>
+    </main>
+  </div>
+
+  <!-- Clickable Evidence Receipt Modal -->
+  <div class="modal-backdrop" id="receipt-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div id="modal-content"></div>
+      <div style="text-align:right;margin-top:16px;">
+        <button class="btn btn-dark btn-sm" id="modal-close">Close Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

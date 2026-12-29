@@ -1,0 +1,19 @@
+{
+  "name": "AIRA \u2014 Autonomous Intelligent Root Cause Analysis",
+  "short_name": "AIRA",
+  "description": "Offline-capable, read-only 4-lens root cause investigator with confidence-gated remediation and a SHA-256 human approval gate (Team NEXUS).",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F7F5F0",
+  "theme_color": "#161E1C",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
