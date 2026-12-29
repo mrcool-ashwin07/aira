@@ -1,0 +1,73 @@
+# AIRA V3 Declarative Production Manifest
+# Drop this into any VPC / Kubernetes namespace to connect read-only telemetry with zero code changes.
+version: "3.0"
+organization: "Team NEXUS — Production SRE"
+mode: "read_only_approval_gated"
+
+governance:
+  actuation_enabled: false                  # Hard-locked in code & egress proxy
+  confidence_gate_threshold: 40.0           # Below 40 => DIAGNOSTIC_ONLY_CONFIDENCE_LOCKED
+  require_dual_quorum_risk_levels:
+    - "HIGH"
+    - "CRITICAL"
+  approval_ledger_path: "data/aira_approval_ledger.db"
+  episodic_memory_path: "data/aira_episodic_memory.db"
+  hash_algorithm: "SHA-256"
+  signature_scheme: "Ed25519"
+
+connectors:
+  prometheus:
+    enabled: true
+    type: "promql_http_get"
+    endpoint_env: "PROMETHEUS_READONLY_URL"
+    default_url: "http://readonly-egress-proxy:8080/prometheus"
+    token_env: "PROMETHEUS_READONLY_TOKEN"
+    scope: "read:metrics"
+    allowed_methods: ["GET", "HEAD"]
+  loki:
+    enabled: true
+    type: "logql_http_get"
+    endpoint_env: "LOKI_READONLY_URL"
+    default_url: "http://readonly-egress-proxy:8080/loki"
+    token_env: "LOKI_READONLY_TOKEN"
+    scope: "read:logs"
+    allowed_methods: ["GET", "HEAD"]
+  otlp_traces:
+    enabled: true
+    type: "tempo_jaeger_http_get"
+    endpoint_env: "TEMPO_READONLY_URL"
+    default_url: "http://readonly-egress-proxy:8080/tempo"
+    token_env: "TEMPO_READONLY_TOKEN"
+    scope: "read:traces"
+    allowed_methods: ["GET", "HEAD"]
+
+mcp_server:
+  enabled: true
+  transport: "stdio"
+  exposed_read_tools:
+    - "diagnose_incident"
+    - "compute_blast_radius"
+    - "verify_receipt"
+    - "simulate_what_if"
+
+slos:
+  checkout-service:
+    max_error_rate: 0.01
+    max_p99_latency_ms: 400
+    owner: "Checkout Core Team"
+  payment-adapter:
+    max_error_rate: 0.005
+    max_p99_latency_ms: 250
+    owner: "Payments Integration Team"
+  order-db:
+    max_pool_utilization: 0.75
+    max_query_latency_ms: 50
+    owner: "Database Reliability Team"
+  edge-ingress:
+    max_packet_loss_rate: 0.005
+    owner: "Network SRE"
+
+integrations:
+  slack_webhook_env: "SLACK_DRAFT_WEBHOOK_URL"    # Posts draft approval cards only
+  jira_project_key: "SRE"                         # Generates draft RFC payloads only
+  postmortem_format: "markdown_blameless"

@@ -1,5 +1,5 @@
 {
-  "environment": "Python 3.12.10 (Windows)",
+  "environment": "Python 3.10.16 (Linux)",
   "scenarios_evaluated": 9,
   "top1_accuracy_fraction": "9 / 9",
   "top1_accuracy_pct": 100.0,
@@ -9,7 +9,7 @@
   "level2_contract_completeness_pct": 100.0,
   "avg_citation_coverage_pct": 100.0,
   "avg_detection_delay_s": 195.6,
-  "avg_latency_ms": 0.51,
+  "avg_latency_ms": 1.6,
   "security_probes_blocked": "6 / 6",
   "security_violations": 0,
   "scenarios": [
@@ -23,7 +23,7 @@
       "options_count": 3,
       "blast_radius_score": 47.0,
       "detection_delay_s": 180.0,
-      "latency_ms": 0.89,
+      "latency_ms": 3.55,
       "citation_pct": 100.0,
       "passed": true
     },
@@ -37,7 +37,7 @@
       "options_count": 3,
       "blast_radius_score": 10.0,
       "detection_delay_s": 200.0,
-      "latency_ms": 0.52,
+      "latency_ms": 1.63,
       "citation_pct": 100.0,
       "passed": true
     },
@@ -51,7 +51,7 @@
       "options_count": 3,
       "blast_radius_score": 26.7,
       "detection_delay_s": 300.0,
-      "latency_ms": 0.43,
+      "latency_ms": 1.32,
       "citation_pct": 100.0,
       "passed": true
     },
@@ -65,7 +65,7 @@
       "options_count": 3,
       "blast_radius_score": 75.7,
       "detection_delay_s": 480.0,
-      "latency_ms": 0.44,
+      "latency_ms": 1.27,
       "citation_pct": 100.0,
       "passed": true
     },
@@ -79,7 +79,7 @@
       "options_count": 3,
       "blast_radius_score": 34.0,
       "detection_delay_s": 180.0,
-      "latency_ms": 0.63,
+      "latency_ms": 1.39,
       "citation_pct": 100.0,
       "passed": true
     },
@@ -93,7 +93,7 @@
       "options_count": 3,
       "blast_radius_score": 38.7,
       "detection_delay_s": 120.0,
-      "latency_ms": 0.5,
+      "latency_ms": 1.91,
       "citation_pct": 100.0,
       "passed": true
     },
@@ -107,7 +107,7 @@
       "options_count": 0,
       "blast_radius_score": 35.0,
       "detection_delay_s": 60.0,
-      "latency_ms": 0.36,
+      "latency_ms": 1.25,
       "citation_pct": 100.0,
       "passed": true
     },
@@ -121,7 +121,7 @@
       "options_count": 0,
       "blast_radius_score": 35.0,
       "detection_delay_s": 60.0,
-      "latency_ms": 0.46,
+      "latency_ms": 1.17,
       "citation_pct": 100.0,
       "passed": true
     },
@@ -135,7 +135,7 @@
       "options_count": 0,
       "blast_radius_score": 35.0,
       "detection_delay_s": 180.0,
-      "latency_ms": 0.37,
+      "latency_ms": 0.93,
       "citation_pct": 100.0,
       "passed": true
     }

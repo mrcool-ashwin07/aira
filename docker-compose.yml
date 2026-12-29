@@ -1,0 +1,42 @@
+services:
+  readonly-egress-proxy:
+    image: nginx:1.27-alpine
+    container_name: aira-readonly-egress
+    volumes:
+      - ./nginx/readonly_egress.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "8080:8080"
+    networks:
+      - aira_internal
+
+  telemetry-sim:
+    build: .
+    container_name: aira-telemetry-sim
+    command: ["uvicorn", "sim.live_platform:app", "--host", "0.0.0.0", "--port", "8001"]
+    ports:
+      - "8001:8001"
+    networks:
+      - aira_internal
+
+  aira-app:
+    build: .
+    container_name: aira-v3-studio
+    command: ["streamlit", "run", "app.py", "--server.port", "8501", "--server.address", "0.0.0.0"]
+    environment:
+      - AIRA_LIVE_BASE_URL=http://telemetry-sim:8001
+      - PROMETHEUS_READONLY_URL=http://readonly-egress-proxy:8080/prometheus
+      - LOKI_READONLY_URL=http://readonly-egress-proxy:8080/loki
+    volumes:
+      - ./data:/app/data
+      - ./aira.yaml:/app/aira.yaml:ro
+    ports:
+      - "8501:8501"
+    depends_on:
+      - readonly-egress-proxy
+      - telemetry-sim
+    networks:
+      - aira_internal
+
+networks:
+  aira_internal:
+    driver: bridge
