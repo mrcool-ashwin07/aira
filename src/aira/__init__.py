@@ -1,2 +1,2 @@
-"""AIRA — Autonomous Intelligent Root Cause Analysis (Read-Only V1)."""
-__version__ = "1.0.0"
+"""AIRA — Autonomous Intelligent Root Cause Analysis & Human-Gated Remediation (V2)."""
+__version__ = "2.0.0"

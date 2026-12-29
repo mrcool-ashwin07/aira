@@ -1,1 +1,1 @@
-"""4-Lens Reasoning Council for Multi-Perspective Root Cause Analysis."""
+"""4-Lens Reasoning Council for AIRA V2."""

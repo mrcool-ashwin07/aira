@@ -12,7 +12,6 @@ import sys
 from pathlib import Path
 from typing import Any, Dict
 
-# Ensure project root is importable when launched directly
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
@@ -28,9 +27,9 @@ except ImportError as exc:  # pragma: no cover
     ) from exc
 
 app = FastAPI(
-    title="AIRA Live Telemetry Platform",
-    description="Read-only live observability APIs (GET only) + hackathon fault injector.",
-    version="1.0.0",
+    title="AIRA V2 Live Telemetry Platform",
+    description="Read-only live observability APIs (GET only) + 9-scenario hackathon fault injector.",
+    version="2.0.0",
 )
 
 app.add_middleware(
@@ -40,9 +39,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Current active live scenario state
 STATE: Dict[str, Any] = {
-    "active_scenario": "checkout_auth_failure",
+    "active_scenario": "checkout_payment_failure",
     "custom_webhooks": [],
 }
 
@@ -53,6 +51,7 @@ def health() -> Dict[str, Any]:
         "status": "healthy",
         "mode": "read_only_telemetry_api",
         "active_scenario": STATE["active_scenario"],
+        "scenario_count": len(SCENARIO_CATALOGUE),
         "available_scenarios": list(SCENARIO_CATALOGUE.keys()),
     }
 
@@ -79,7 +78,7 @@ def get_logs(service: str | None = Query(default=None)) -> Dict[str, Any]:
     if sc.get("logs_unavailable"):
         raise HTTPException(
             status_code=503,
-            detail="Log backend temporarily unreachable (simulated 503 outage for partial-coverage test).",
+            detail="Log backend temporarily unreachable (simulated HTTP 503 trap).",
         )
     items = sc["logs"]
     if service:
@@ -101,14 +100,12 @@ def get_topology() -> Dict[str, Any]:
     return load_topology()
 
 
-# ---- Universal Push Webhook Intake (accepts external alerts from any platform) ----
 @app.post("/ingest/alert")
 def ingest_alert_webhook(payload: Dict[str, Any]) -> Dict[str, Any]:
     STATE["custom_webhooks"].append(payload)
     return {"status": "accepted", "queued_webhooks": len(STATE["custom_webhooks"])}
 
 
-# ---- Demo Operator Controls (strictly separate from AIRA read-only agent) ----
 @app.post("/sim/inject/{scenario_id}")
 def inject_scenario(scenario_id: str) -> Dict[str, Any]:
     if scenario_id not in SCENARIO_CATALOGUE:
@@ -121,7 +118,7 @@ def inject_scenario(scenario_id: str) -> Dict[str, Any]:
 
 @app.post("/sim/reset")
 def reset_simulator() -> Dict[str, Any]:
-    STATE["active_scenario"] = "checkout_auth_failure"
+    STATE["active_scenario"] = "checkout_payment_failure"
     STATE["custom_webhooks"].clear()
     return {"status": "reset", "active_scenario": STATE["active_scenario"]}
 

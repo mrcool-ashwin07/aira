@@ -6,3 +6,4 @@ venv/
 .pytest_cache/
 .DS_Store
 *.log
+data/aira_approval_ledger.db

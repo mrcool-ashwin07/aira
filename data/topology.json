@@ -1,51 +1,64 @@
 {
   "services": {
+    "edge-ingress": {
+      "tier": "edge",
+      "criticality": "critical",
+      "owner": "Network SRE",
+      "depends_on": ["api-gateway"]
+    },
     "api-gateway": {
       "tier": "edge",
       "criticality": "critical",
-      "depends_on": [
-        "checkout-service",
-        "inventory-service"
-      ]
+      "owner": "Platform Edge Team",
+      "depends_on": ["checkout-service", "inventory-service", "recommendation-service"]
     },
     "checkout-service": {
       "tier": "core",
       "criticality": "critical",
-      "depends_on": [
-        "payment-adapter",
-        "order-db"
-      ]
+      "owner": "Checkout Core Team",
+      "depends_on": ["payment-adapter", "order-db", "session-cache"]
     },
     "payment-adapter": {
       "tier": "integration",
       "criticality": "high",
-      "depends_on": [
-        "external-payment-provider"
-      ]
+      "owner": "Payments Integration Team",
+      "depends_on": ["external-payment-provider"]
     },
     "external-payment-provider": {
       "tier": "external",
       "criticality": "high",
+      "owner": "Third-Party Vendor",
       "depends_on": []
     },
     "inventory-service": {
       "tier": "core",
+      "criticality": "high",
+      "owner": "Fulfillment Team",
+      "depends_on": ["order-db"]
+    },
+    "recommendation-service": {
+      "tier": "feature",
       "criticality": "medium",
-      "depends_on": [
-        "order-db"
-      ]
+      "owner": "Search & ML Team",
+      "depends_on": ["session-cache"]
     },
     "order-db": {
       "tier": "datastore",
       "criticality": "critical",
+      "owner": "Database Reliability Team",
+      "depends_on": []
+    },
+    "session-cache": {
+      "tier": "cache",
+      "criticality": "medium",
+      "owner": "Platform Core Team",
       "depends_on": []
     },
     "worker-service": {
       "tier": "async",
       "criticality": "medium",
-      "depends_on": [
-        "order-db"
-      ]
+      "owner": "Async Jobs Team",
+      "depends_on": ["order-db"]
     }
   }
 }

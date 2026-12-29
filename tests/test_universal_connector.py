@@ -1,4 +1,4 @@
-"""Plug-and-Play Universal Connector Tests (Auto-Mapper, Drop-In File, Live HTTP Socket)."""
+"""Plug-and-Play 3-Step Connector Tests (Auto-Mapper, Write-Refusal, Upload, Live HTTP Socket)."""
 
 import http.server
 import json
@@ -20,14 +20,14 @@ from sim.scenarios import get_scenario, load_topology
 
 class _MockLiveHandler(http.server.BaseHTTPRequestHandler):
     def log_message(self, format, *args):
-        return  # Keep test output clean
+        return
 
     def do_GET(self):
-        sc = get_scenario("checkout_auth_failure")
+        sc = get_scenario("checkout_payment_failure")
         if self.path.startswith("/api/v1/health"):
-            payload = {"status": "healthy", "active_scenario": "checkout_auth_failure"}
+            payload = {"status": "healthy", "active_scenario": "checkout_payment_failure"}
         elif self.path.startswith("/api/v1/alerts/active"):
-            payload = {"scenario_id": "checkout_auth_failure", "alerts": [sc["trigger"]]}
+            payload = {"scenario_id": "checkout_payment_failure", "alerts": [sc["trigger"]]}
         elif self.path.startswith("/api/v1/metrics"):
             payload = {"source": "live-socket-metrics", "items": sc["metrics"]}
         elif self.path.startswith("/api/v1/logs"):
@@ -50,15 +50,15 @@ class _MockLiveHandler(http.server.BaseHTTPRequestHandler):
 
 
 class TestUniversalConnectors(unittest.TestCase):
-    def test_smart_rest_auto_mapper_infers_fields(self):
+    def test_smart_rest_auto_mapper_infers_canonical_fields(self):
         samples = [
             {"ts": "2026-12-23T14:00:00Z", "svc": "payment-adapter", "level": "ERROR", "msg": "auth failed", "val": 0.14}
         ]
         mapping = SmartRESTAutoMapper.infer_mapping(samples)
         self.assertEqual(mapping["timestamp"], "ts")
-        self.assertEqual(mapping["service"], "svc")
+        self.assertEqual(mapping["entity"], "svc")
         self.assertEqual(mapping["severity"], "level")
-        self.assertEqual(mapping["message"], "msg")
+        self.assertEqual(mapping["payload"], "msg")
         self.assertEqual(mapping["value"], "val")
 
         records = SmartRESTAutoMapper.normalize_records(samples, mapping, "custom-api")
@@ -68,6 +68,8 @@ class TestUniversalConnectors(unittest.TestCase):
     def test_drop_in_jsonl_file_end_to_end(self):
         sample_file = (ROOT / "data" / "sample_dropin_logs.jsonl").read_text(encoding="utf-8")
         conn = DropInFileConnector(sample_file, "sample_dropin_logs.jsonl")
+        hs = conn.test_read_only_handshake(SecurityPolicyEngine())
+        self.assertTrue(hs["write_probe_refused"])
         report = AIRAOrchestrator(conn).run_investigation()
         self.assertEqual(report.where_origin, "payment-adapter")
         self.assertTrue(any(e.redacted for e in report.evidence_store))
@@ -82,14 +84,16 @@ class TestUniversalConnectors(unittest.TestCase):
             conn = LiveHTTPConnector(base_url)
             handshake = conn.test_read_only_handshake(SecurityPolicyEngine())
             self.assertEqual(handshake["status"], "READ_ONLY_VERIFIED")
+            self.assertTrue(handshake["write_probe_refused"])
 
             probe = SmartRESTAutoMapper.probe_rest_endpoint(f"{base_url}/api/v1/logs", SecurityPolicyEngine())
-            self.assertEqual(probe["write_methods_registered"], 0)
+            self.assertTrue(probe["write_probe_refused"])
             self.assertEqual(probe["sample_count"], 3)
 
             report = AIRAOrchestrator(conn).run_investigation()
             self.assertEqual(report.incident.status, "diagnosed")
             self.assertEqual(report.where_origin, "payment-adapter")
+            self.assertEqual(report.approval_package.gate_state, "AWAITING_HUMAN_APPROVAL")
             self.assertEqual(report.citation_coverage_pct, 100.0)
         finally:
             httpd.shutdown()

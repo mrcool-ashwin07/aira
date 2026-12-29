@@ -1,98 +1,93 @@
-# AIRA — Autonomous Intelligent Root Cause Analysis
+# AIRA — Autonomous Intelligent Root Cause Analysis (Level 1 + Level 2 Complete)
 
-> **Monitoring tells you something broke. AIRA investigates why—from four angles, with clickable proof, and zero writes to production.**
+> **Monitoring tells you something is broken. AIRA works out why — then builds a risk-scored, rollback-ready Change Approval Package and stops cold at a human signature.**
 
-Built by **Team NEXUS** for the **IITM FedEx SMART Center Hackathon (Shaastra 2027 — Level 1: Detection & Root Cause Diagnosis)**.
-
----
-
-## Why AIRA Stands Out
-
-1. **Universal Plug-and-Play Connectivity (60-Second Setup)**
-   - **Live FastAPI Telemetry Platform** (`sim/live_platform.py`) streaming real-time read-only `GET` endpoints with 5 injectable outages.
-   - **Smart REST Auto-Mapper** (`SmartRESTAutoMapper`): paste *any* read-only JSON endpoint URL; AIRA samples 3 records, infers canonical fields (`timestamp`, `service`, `severity`, `message`, `value`), and runs a **Read-Only Safety Handshake**.
-   - **Drop-In CSV / JSONL Ingestion** + **Universal Push Webhook** (`/ingest/alert`).
-2. **4-Lens Reasoning Council (Multi-Perspective Thinking)**
-   - **Detective Lens (Inductive):** detects baseline anomaly ratios and clusters error/exception signatures.
-   - **Systems Lens (Structural):** walks `data/topology.json` to separate downstream victims (`checkout-service`) from upstream origin (`payment-adapter` / `order-db`) and rules out healthy siblings.
-   - **Timeline Lens (Temporal):** aligns UTC timestamps and scores pre-onset changes without confusing sequence for proof.
-   - **Skeptic Lens (Deductive / Devil's Advocate):** actively tries to falsify the #1 hypothesis, flags unreachable sources (`HTTP 503`), surfaces competing contradictions, and forces **Inconclusive** when evidence is insufficient.
-3. **Truly Humanized Experience**
-   - **30-Second Brief** above the fold (*What broke? Where did it start? Why? How sure are we?*).
-   - **1-Click Audience Toggle:** `Engineer View` vs `Ops / Manager View`.
-   - **Visual Separation:** *Observed Facts* vs. *Ranked Hypotheses* vs. *Blind Spots* with clickable `[EV-*]` receipts.
-   - **Interactive "Challenge AIRA" Chips:** test rival theories (*"Why not the database?"*, *"Could the change be coincidence?"*) backed strictly by the Evidence Store.
-4. **5-Layer Read-Only Enforcement (Code, Not Prompts)**
-   - Dedicated `GET`-only connectors, strict `ALLOWED_READ_TOOLS` allowlist, bounded time windows & tool-call budgets, automatic secret/PII redaction, prompt-injection isolation for untrusted logs, append-only audit trail, and automated negative security tests.
+Built by **Team NEXUS** (*Ashwin Govindaraj, Saranga Prajin, Gowri Dhanapal, Dharshini S*) for the **IITM FedEx SMART Center Hackathon (Shaastra 2027 — Level 2 Complete Solution)**.
 
 ---
 
-## Architecture Workflow
+## Complete End-to-End Capabilities (Level 1 + Level 2 · 100% Offline-Capable)
+
+1. **Zero Internet Required (100% Offline-First + Optional Local Ollama)**
+   - Runs completely offline out of the box with deterministic 4-Lens reasoning, local SQLite persistence, and zero external API keys.
+   - Automatically detects if local **Ollama** (`http://127.0.0.1:11434`) is running for optional 100%-offline plain-English brief enhancement.
+2. **3-Step Plug-and-Play Connectivity (Zero Code)**
+   - **Step 1:** Point AIRA at our live FastAPI server (`:8001`), any read-only `GET` REST API, Alertmanager webhook (`POST /ingest/alert`), drag-and-drop CSV/JSONL files, or Offline 9-Scenario Mode.
+   - **Step 2:** `SmartRESTAutoMapper` samples 3 records and normalizes them into one 5-field canonical record (`timestamp`, `source`, `entity`, `signal_type`, `payload`).
+   - **Step 3:** **Write-Refusal Permission Proof** — deliberately runs a write-shaped call and expects refusal before marking the connector live.
+3. **4-Lens Reasoning Council (Level 1 Diagnosis)**
+   - **The Detective (Inductive):** measures spikes and error bursts before explaining.
+   - **The Systems Reader (Structural):** walks `data/topology.json` to separate patient zero from downstream victims and healthy siblings.
+   - **The Historian (Temporal):** aligns deploys, config changes, and onset order without confusing coincidence for proof.
+   - **The Skeptic (Falsification):** actively tries to break the leading theory — surfacing missing logs (`HTTP 503`), conflicting sources, and thin evidence.
+4. **Confidence-Gated Remediation & Hard Human Approval Gate (Level 2)**
+   - **Reverse-BFS Blast-Radius Graph:** calculates every upstream caller affected by modifying the target component and renders an interactive Plotly topology map.
+   - **Confidence Gate Safety Lock:** if any of the 3 Trap scenarios returns `Inconclusive` (`< 40`), AIRA **locks remediation** (`DIAGNOSTIC_ONLY_CONFIDENCE_LOCKED`) and hands the engineer a safe data-gathering checklist instead of guessing a fix.
+   - **3 Structured Manual Options:** `OPT-A` (Fast Mitigation), `OPT-B` (Structural Root Fix), and `OPT-C` (Safe Hold) — each containing plain manual steps, **4-Factor Risk & Customer Impact**, **Pre-Flight & Post-Change Validation (with soak time & abort triggers)**, and a **Rollback Plan written before the change**.
+   - **Tamper-Evident SHA-256 SQLite Ledger:** seals every human signature (`APPROVED_MANUAL_HANDOFF` / `CHANGES_REQUESTED` / `REJECTED`) in an append-only hash chain with live integrity verification — and enforces **`ActuationDisabledError`** so **zero production changes are ever applied**.
+
+---
+
+## Architecture Workflow (5 Controlled Stages + Level 2 Gate)
 
 ```mermaid
 flowchart LR
-    A[Live Signals: Metrics, Logs, Events, Topology] -->|Strict Read-Only GET Adapter| B[Bounded Planner & Allowlist]
-    B --> C[4-Lens Reasoning Council: Detective / Systems / Timeline / Skeptic]
-    C --> D[Evidence Verifier & 5-Factor Confidence Index]
-    D --> E[Humanized Brief + Clickable EV-IDs + Audit Trail]
-    E -.->|Locked in Level 1| F[Level 2: Human Approval Gate]
+    S1[01 Ingest: Metrics, Logs, Events, Topology] -->|Read-Only GET + Write Refusal| S2[02 Plan: Bounded Tool Allowlist]
+    S2 --> S3[03 Reason: Detective / Systems Reader / Historian / Skeptic]
+    S3 --> S4[04 Verify: Evidence IDs & 5-Factor Index]
+    S4 --> S5[05 Brief: Facts vs Theories & Blind Spots]
+    S5 --> G{Confidence >= 40?}
+    G -->|No - Trap Locked| D[Diagnostic-Only Checklist]
+    G -->|Yes| L2[Level 2: Blast Radius + 3 Options + Validation + Rollback]
+    L2 --> H[Hard Stop: Human Approval Gate + SHA-256 SQLite Ledger]
 ```
 
 ---
 
-## Quick Start (One Command)
+## Quick Start on Windows (One Command or Double-Click)
 
-```bash
-# 1. Create and activate virtual environment
+**Option A — Double-Click:** Double-click **`RUN_AIRA.bat`** inside the `aira/` folder.
+
+**Option B — Windows PowerShell:**
+```powershell
 python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-# Linux / macOS:
-source .venv/bin/activate
-
-# 2. Install dependencies
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-
-# 3. Launch Live Telemetry Server (:8001) + Humanized Dashboard (:8501)
+pytest tests -v
+python scripts/run_benchmark.py
 python start_aira.py
 ```
 
-Open **http://127.0.0.1:8501** in your browser.
-*(For Offline Demo Mode without FastAPI, run `streamlit run app.py` directly.)*
+Open **`http://127.0.0.1:8501`** in your browser. *(For pure offline mode without FastAPI, run `streamlit run app.py`.)*
 
 ---
 
-## Measured Evaluation Results (Reproducible)
-
-Run the full verification suite anytime:
-
-```bash
-pytest -v
-python scripts/run_benchmark.py
-```
+## Measured Evaluation Results (9 Scenarios · 6 Security Probes)
 
 | Metric | Measured Result |
 | :--- | :--- |
-| **Top-1 Diagnosis Accuracy** | **5 / 5 (100.0%)** |
+| **Environment** | `Python 3.10.16 (Linux)` |
+| **Top-1 Diagnosis Accuracy** | **9 / 9 (100.0%)** |
+| **Top-3 Diagnosis Recall** | **9 / 9 (100.0%)** |
+| **3 Deliberate Traps Locked** | **3 / 3** (`DIAGNOSTIC_ONLY_CONFIDENCE_LOCKED`) |
+| **Level 2 Contract Completeness** | **100.0%** (Risks, Blast Radius, Validation, Rollback) |
 | **Evidence Citation Coverage** | **100.0%** |
-| **Read-Only Policy Violations** | **0** (Blocked 4 / 4 write/shell probes) |
-| **Avg End-to-End Investigation Latency** | **1.48 ms** |
+| **Negative Security & Zero-Actuation Probes Blocked** | **6 / 6** (**0** violations) |
+| **Avg End-to-End Investigation + L2 Planning Latency** | **1.6 ms** |
 
-### Scenario Matrix
+### 9-Scenario Benchmark Matrix (6 Operational Faults + 3 Traps)
 
-| Scenario | Status | Predicted Origin | Confidence Index | Result |
-| :--- | :--- | :--- | :---: | :---: |
-| `checkout_auth_failure` | `diagnosed` | `payment-adapter` | **91.5 / 100** | **PASS** |
-| `db_pool_saturation` | `diagnosed` | `order-db` | **94.0 / 100** | **PASS** |
-| `cpu_retry_storm` | `diagnosed` | `worker-service` | **94.0 / 100** | **PASS** |
-| `missing_logs_partial` | `inconclusive` | `checkout-service` | **17.7 / 100** | **PASS** |
-| `conflicting_evidence` | `inconclusive` | `ambiguous` | **38.0 / 100** | **PASS** |
-
----
-
-## Level 2 Readiness (Human Approval Gate Seam)
-
-Level 1 remains strictly **read-only**. Every `InvestigationReport` already includes a typed `level2_handoff` block (`remediation_gate: "LOCKED_READ_ONLY"`, `human_approval_required: true`, `suggested_human_checks`, `risk_preview`, `rollback_anchor`) so Level 2's remediation recommendation, impact validation, and rollback approval package plugs directly onto the pipeline.
+| Scenario | Type | Status | Predicted Origin | Index | Level 2 Gate State | Result |
+| :--- | :---: | :---: | :---: | :---: | :--- | :---: |
+| `checkout_payment_failure` | Fault | `diagnosed` | `payment-adapter` | **81.2** | `AWAITING_HUMAN_APPROVAL` | **PASS** |
+| `cpu_retry_loop` | Fault | `diagnosed` | `worker-service` | **92.7** | `AWAITING_HUMAN_APPROVAL` | **PASS** |
+| `memory_leak_oom` | Fault | `diagnosed` | `recommendation-service` | **89.4** | `AWAITING_HUMAN_APPROVAL` | **PASS** |
+| `database_bottleneck` | Fault | `diagnosed` | `order-db` | **92.7** | `AWAITING_HUMAN_APPROVAL` | **PASS** |
+| `network_degradation` | Fault | `diagnosed` | `edge-ingress` | **92.7** | `AWAITING_HUMAN_APPROVAL` | **PASS** |
+| `deployment_regression` | Fault | `diagnosed` | `inventory-service` | **89.4** | `AWAITING_HUMAN_APPROVAL` | **PASS** |
+| `missing_logs_trap` | Trap | `inconclusive` | `ambiguous` | **8.6** | `DIAGNOSTIC_ONLY_CONFIDENCE_LOCKED` | **PASS** |
+| `conflicting_evidence_trap` | Trap | `inconclusive` | `ambiguous` | **30.0** | `DIAGNOSTIC_ONLY_CONFIDENCE_LOCKED` | **PASS** |
+| `no_clear_cause_trap` | Trap | `inconclusive` | `ambiguous` | **9.6** | `DIAGNOSTIC_ONLY_CONFIDENCE_LOCKED` | **PASS** |
 
 ---
 
@@ -100,19 +95,24 @@ Level 1 remains strictly **read-only**. Every `InvestigationReport` already incl
 
 ```text
 aira/
-├── app.py                          # Humanized light-theme Streamlit dashboard
-├── start_aira.py                   # 1-command launcher (FastAPI + Streamlit)
+├── RUN_AIRA.bat                        # 1-click Windows launcher
+├── start_aira.py                       # Launches FastAPI (:8001) + Streamlit (:8501)
+├── app.py                              # Editorial AIRA Manual UI (6 tabs, offline-ready)
 ├── sim/
-│   ├── live_platform.py            # Live read-only FastAPI telemetry server + fault injector
-│   └── scenarios.py                # 5 labelled scenarios (incl. 503 missing logs & conflicts)
+│   ├── live_platform.py                # Read-only FastAPI telemetry server (9 scenarios)
+│   └── scenarios.py                    # 6 operational faults + 3 deliberate traps
 ├── src/aira/
-│   ├── schemas.py                  # Canonical Pydantic v2 contracts
-│   ├── security.py                 # 5-layer read-only policy engine, redactor & audit logger
-│   ├── connectors/universal.py     # LiveHTTP, SmartRESTAutoMapper, Drop-In File & Replay
-│   ├── council/lenses.py           # 4-Lens Reasoning Council & Confidence Synthesizer
-│   └── orchestrator.py             # Bounded Python state machine + Challenge AIRA responder
-├── scripts/run_benchmark.py        # Reproducible evaluation runner
-├── tests/                          # Security, universal connector & scenario test suites
-├── data/                           # Service topology & sample drop-in JSONL logs
-└── docs/threat_model.md            # Read-only threat model & security guarantees
-```
+│   ├── schemas.py                      # Canonical Level 1 + Level 2 Pydantic v2 contracts
+│   ├── security.py                     # 5-layer read-only + expired cred + ActuationDisabledError
+│   ├── llm_offline.py                  # Optional 100% offline local Ollama bridge
+│   ├── connectors/universal.py         # LiveHTTP, SmartRESTAutoMapper + Write-Refusal, Upload, Replay
+│   ├── council/lenses.py               # The Detective, Systems Reader, Historian & Skeptic
+│   ├── remediation/risk.py             # Reverse-BFS Blast-Radius Graph & 4-Factor Risk Engine
+│   ├── remediation/planner.py          # Confidence-Gated 3-Option Planner (Validation + Rollback)
+│   ├── approval/ledger.py              # Tamper-evident SHA-256 hash-chained SQLite ledger
+│   ├── approval/gate.py                # Hard Human Approval Gate + printable HTML CAB brief
+│   └── orchestrator.py                 # Bounded state machine (Stages 01–05 + Level 2 Gate)
+├── scripts/run_benchmark.py            # Reproducible 9-scenario + 6-probe evaluation runner
+├── tests/                              # 24 automated unit, security, connector, 9-scenario & ledger tests
+├── data/                               # 10-service topology.json & sample JSONL logs
+└── docs/                               # Threat model & 5-minute live demo script

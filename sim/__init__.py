@@ -1,1 +1,1 @@
-"""Live telemetry simulator and labelled benchmark scenarios."""
+"""Live read-only telemetry simulator and 9 labelled benchmark scenarios."""
